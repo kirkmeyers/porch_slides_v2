@@ -101,10 +101,12 @@ export function passageFormat(bookId, chapter, verses) {
  * @param whole    [{ verse, text }] whole verses, in order
  * @param target   the verse being read (shown at full strength); null for none
  * @param partial  { verse, text } the start of the next verse, or null
- * @param opts     { format, bookId, chapter }
+ * @param opts     { format, bookId, chapter, lead }, where lead is { verse, text },
+ *                 the end of the verse above, set dimmed with no verse number
  */
-export function blockText(whole, target, partial, { format = 'prose', bookId, chapter } = {}) {
+export function blockText(whole, target, partial, { format = 'prose', bookId, chapter, lead = null } = {}) {
   const parts = [];
+  if (lead) parts.push(`{${lead.text}}`, format === 'poetry' ? '\n' : ' ');
   const all = partial ? [...whole, { ...partial, partial: true }] : whole;
   all.forEach((v, i) => {
     let text = v.text.trim();
@@ -210,6 +212,33 @@ export function splitLongVerse(verse, text, { maxLines, countLines, format }) {
 }
 
 /**
+ * The end of the verse above a block that ends on the chapter's last verse:
+ * as many of its last words (or poetry lines) as fill the block to its line
+ * limit, so the slide isn't left short at the top. Null if nothing fits.
+ */
+function leadingTail(above, whole, opts) {
+  if (!above) return null;
+  const { maxLines, countLines, format = 'prose' } = opts;
+  const lines = lead => countLines(blockText(whole, null, null, { ...opts, lead }));
+  const pieces = format === 'poetry' ? poetryLines(above.text.trim()).split('\n') : above.text.trim().split(/\s+/);
+  const join = n => pieces.slice(pieces.length - n).join(format === 'poetry' ? '\n' : ' ');
+  let best = null;
+  let lo = 1;
+  let hi = pieces.length - 1; // the whole verse would have gone in already
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const candidate = { verse: above.verse, text: join(mid) };
+    if (lines(candidate) <= maxLines) {
+      best = candidate;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return best;
+}
+
+/**
  * Lay out a passage: one slide per verse read, in order.
  *
  * The aim is the fewest text shifts: the highlight moves down a block, and
@@ -219,7 +248,9 @@ export function splitLongVerse(verse, text, { maxLines, countLines, format }) {
  *   - A new block starts one verse above, with the verse just read, and fills
  *     to the box's line limit.
  *   - Once a block can reach the end of the chapter, it ends on the last verse
- *     and reaches back as far as fits, rather than ending on a half-empty slide.
+ *     and reaches back as far as whole verses fit, then fills the top with the
+ *     end of the verse above, rather than ending on a short slide. That holds
+ *     for a passage's first block too (Colossians 1:28-29).
  * A single-verse request gets `context` verses above it (porch_slides' 2/1/0).
  *
  * @param verses   [{ verse, text }] the chapter (or the verses the request supplied)
@@ -268,10 +299,12 @@ export function layoutPassage(verses, targets, opts) {
     }
 
     let block;
-    if (i > 0 && fits(start, chapterEnd)) {
-      // The rest of the chapter fits: end on its last verse, reaching back as far as fits
+    if (fits(start, chapterEnd)) {
+      // The rest of the chapter fits: end on its last verse, reaching back as far
+      // as whole verses fit, then fill the top with the end of the verse above
       while (at(start - 1) && fits(start - 1, chapterEnd)) start -= 1;
-      block = { start, end: chapterEnd, whole: wholeVerses(start, chapterEnd).map(x => x.verse), partial: null };
+      const whole = wholeVerses(start, chapterEnd);
+      block = { start, end: chapterEnd, whole: whole.map(x => x.verse), partial: null, lead: leadingTail(at(start - 1), whole, opts) };
     } else {
       block = fillBlock(verses, target, start, opts);
       if (!block || !block.whole.includes(target)) block = fillBlock(verses, target, target, opts);
@@ -279,7 +312,7 @@ export function layoutPassage(verses, targets, opts) {
 
     const lastWhole = block.whole[block.whole.length - 1];
     const atChapterEnd = lastWhole === chapterEnd && !block.partial;
-    const textFor = t => blockText(block.whole.map(n => at(n)), t, block.partial ? { verse: block.end, text: block.partial } : null, opts);
+    const textFor = t => blockText(block.whole.map(n => at(n)), t, block.partial ? { verse: block.end, text: block.partial } : null, { ...opts, lead: block.lead || null });
     for (;;) {
       const text = textFor(targets[i]);
       slides.push({ verse: targets[i], text, start: block.start, end: block.end, lines: countLines(text) });

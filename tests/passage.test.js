@@ -106,3 +106,17 @@ test('the block changes as few times as it can', () => {
   // The last block ends on the chapter's last verse
   assert.equal(blocks[blocks.length - 1].end, 13);
 });
+
+test('a passage at the end of its chapter fills nine lines, topped with the end of the verse above', () => {
+  // Colossians 1:28-29: the last two verses of the chapter
+  const slides = layoutPassage(chapter, [29, 30], opts);
+  assert.equal(slides.length, 2);
+  for (const s of slides) {
+    assert.equal(s.end, 30);
+    assert.equal(s.lines, 9, 'a full block, not just the two verses');
+    assert.ok(s.start < 29, 'whole verses reach back above the first verse read');
+    assert.match(s.text, /^\{[^\^{}]+\} \{\^\d+\^/, 'starts with the end of the verse above, dimmed, with no verse number');
+  }
+  // The block stays put while the highlight moves down it
+  assert.equal(slides[0].text.replace(/[{}]/g, ''), slides[1].text.replace(/[{}]/g, ''));
+});
