@@ -104,6 +104,7 @@ Theme layouts are in [src/themes/configs.js](src/themes/configs.js). Each names 
 - **Porch Generic** uses the "One Off Center" Scripture, Point and Quote slides. Their 4K versions are in the `_Porch Awaken` theme file (the `_Porch Generic` file has them at 1920×1080), so that's the file copied here.
 - **Lover's Series** uses the `_Porch Series` theme's Lover's slides (black text).
 - **The Inner Life** has no ProPresenter theme file yet. It uses the Lover's slides moved to porch_slides' Inner Life positions (reference right-aligned at the left, a wider text column, sentence-case points). When there's an Inner Life theme in ProPresenter, copy its `Theme` file in and point the config at its slides.
+- **Christmas at the Porch** (CATP; file names use `CATP`) has scripture and point slides only, no nameplate. Its look came as a sample presentation, `CATP Test.probundle` in `_Series Theme Assets`, rather than a theme, so its `Theme.bin` was made with `node scripts/pro-to-theme.mjs "CATP Test.pro" src/themes/catp/Theme.bin "CATP Scripture" "CATP Point"`, which also swaps the sample's sermon and Bible text for a placeholder. A quote uses the scripture slide, with the author where the reference goes. The reference and points are set in Clarendon URW Extra Wide Light.
 
 ## Project layout
 
@@ -125,7 +126,8 @@ src/protobuf.js                 small schema-less protobuf reader/writer
 src/links.js                    #outline= and #review= links
 src/locations.js                reading the Porch Live locations line
 src/themes/                     theme files and layouts
-src/fonts/                      IBM Plex Mono and the UI fonts (Lato, Oswald); local/ is for Neue Haas, uncommitted
+scripts/pro-to-theme.mjs        makes a theme file from a sample .pro presentation
+src/fonts/                      IBM Plex Mono and the UI fonts (Lato, Oswald); local/ is for the commercial fonts, uncommitted
 ```
 
 ## Notes
@@ -136,6 +138,8 @@ src/fonts/                      IBM Plex Mono and the UI fonts (Lato, Oswald); l
   1. **Installed on the computer** (Font Book), matched by its PostScript name `NHaasGroteskDSPro-55Rg` or its full name. This is the normal way.
   2. **A font file loaded in this browser**, from **Settings → Neue Haas Grotesk font**. It's the backup for a computer that doesn't have the font installed: load the file once and the browser keeps it (IndexedDB). It's used only when the installed font isn't found, and the site never publishes it.
   3. On a development Mac, a copy in `src/fonts/local/` (gitignored).
+
+  Clarendon URW Extra Wide Light, for Christmas at the Porch, is commercial too. It's found installed (PostScript name `ClarendonURWExtWid-Lig`) or, on a development Mac, in `src/fonts/local/`; Settings can't store it in the browser yet.
 
   When the font is in none of these places, the left panel says so, with a **Load font file** button right in the note. The preview then uses a stand-in font, so line counts and breaks may differ a little; the ProPresenter bundle still names the theme's fonts, so ProPresenter shows them correctly. Settings shows where the font came from (installed on this computer, loaded in this browser, or missing), and offers Remove only when a file is stored.
 - Real manuscripts and ProPresenter libraries stay out of this repository. Only the sample request file is committed.

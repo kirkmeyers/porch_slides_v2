@@ -33,7 +33,7 @@ test('each theme resolves its scripture, quote and point slides', () => {
     assert.equal(layouts.scripture.text.style.align, 'justify');
     assert.equal(layouts.scripture.reference.style.caps, true);
     assert.equal(layouts.scripture.slide.elements.filter(e => e.fill).length, 1, 'the divider');
-    assert.equal(layouts.quote.reference.style.font, 'IBMPlexMono');
+    assert.equal(layouts.quote.reference.style.font, c.id === 'christmas-porch' ? 'ClarendonURWExtWid-Lig' : 'IBMPlexMono');
     assert.equal(layouts.point.text.style.size, 96);
   }
 });
@@ -47,6 +47,23 @@ test('The Inner Life moves the Lover’s boxes to its own positions', () => {
   const raw = getMessage(decode(ref.raw), 1);
   assert.equal(asDouble(get(getMessage(getMessage(raw, 3), 1), 1)), 330);
   assert.equal(layouts.point.text.style.caps, false);
+});
+
+test('Christmas at the Porch: Clarendon reference and caps points, no sample text kept', async () => {
+  const { layouts } = layoutsFor('christmas-porch');
+  assert.equal(layouts.scripture.reference.style.font, 'ClarendonURWExtWid-Lig');
+  assert.equal(layouts.point.text.style.caps, true);
+  assert.equal(layouts.point.text.style.align, 'center');
+  for (const l of Object.values(layouts)) {
+    for (const e of l.slide.elements.filter(e => e.rtf)) assert.ok(!/\\super/.test(e.rtf), 'the template text starts plain');
+  }
+  const { slides } = await deck('christmas-porch');
+  assert.ok(slides.some(s => s.kind === 'scripture') && slides.some(s => s.kind === 'point'));
+  assert.ok(slides.filter(s => s.kind === 'scripture').every(s => s.lines <= 9));
+  const bytes = buildPresentation('20261201 - CATP - Smith', withBlanks(slides), layouts, { w: 3840, h: 2160 });
+  const text = new TextDecoder('latin1').decode(bytes);
+  assert.ok(!text.includes('Sample text'), 'every box gets the slide text');
+  assert.ok(text.includes('ClarendonURWExtWid-Lig'));
 });
 
 test('fills a text box with superscript verse numbers and see-through context', () => {

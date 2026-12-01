@@ -12,6 +12,7 @@ const FONTS = {
   'IBMPlexMono-Light': { family: 'IBM Plex Mono', weight: 300 },
   IBMPlexMono: { family: 'IBM Plex Mono', weight: 400 },
   'IBMPlexMono-Medium': { family: 'IBM Plex Mono', weight: 500 },
+  'ClarendonURWExtWid-Lig': { family: 'Clarendon URW Extra Wide', weight: 300 },
 };
 
 // porch_slides fills every scripture block to 9 lines
@@ -84,6 +85,24 @@ export const THEME_CONFIGS = [
         slide: 'Lovers Point',
         adjust: { text: { bounds: { x: 480, y: 326, w: 2880, h: 1100 }, caps: false } },
       },
+    },
+  },
+  {
+    // Christmas at the Porch (CATP), from the sample presentation in
+    // _Series Theme Assets, made into a theme file with scripts/pro-to-theme.mjs.
+    // Light text, Clarendon reference and points in all caps, no nameplate.
+    // The sample has no quote slide: a quote uses the scripture slide, with
+    // its author where the reference goes.
+    id: 'christmas-porch',
+    name: 'Christmas at the Porch',
+    fileWord: 'CATP',
+    file: 'catp',
+    fonts: FONTS,
+    dark: false,
+    layouts: {
+      scripture: { slide: 'CATP Scripture', text: 'Bible Text', reference: 'Reference', maxLines: SCRIPTURE_LINES },
+      quote: { slide: 'CATP Scripture', text: 'Bible Text', reference: 'Reference' },
+      point: { slide: 'CATP Point', text: 0 },
     },
   },
 ];

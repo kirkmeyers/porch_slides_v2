@@ -11,6 +11,8 @@
    (NHaasGroteskDSPro-55Rg, as the ProPresenter themes name it), with an uncommitted
    local copy as a fallback. A font file stored from Settings is added by app.js only when this finds nothing. */
 @font-face { font-family: 'Neue Haas Grotesk Display Pro'; font-weight: 400; font-style: normal; font-display: block; src: local('NHaasGroteskDSPro-55Rg'), local('Neue Haas Grotesk Display Pro 55 Roman'), local('NeueHaasGroteskDisplayPro-55Roman'), url('./src/fonts/local/NeueHaasGroteskDisplayPro-55Roman.otf') format('opentype'); }
+/* Clarendon URW Extra Wide Light (Christmas at the Porch) is commercial too, found the same way. */
+@font-face { font-family: 'Clarendon URW Extra Wide'; font-weight: 300; font-style: normal; font-display: block; src: local('ClarendonURWExtWid-Lig'), local('Clarendon URW Extra Wide Light'), url('./src/fonts/local/ClarendonURWExtWid-Lig.otf') format('opentype'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 300; font-style: normal; font-display: block; src: url('./src/fonts/IBMPlexMono-Light.ttf') format('truetype'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-style: normal; font-display: block; src: url('./src/fonts/IBMPlexMono-Regular.ttf') format('truetype'); }
 @font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: block; src: url('./src/fonts/IBMPlexMono-Medium.ttf') format('truetype'); }
