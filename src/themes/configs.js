@@ -18,11 +18,28 @@ const FONTS = {
 // porch_slides fills every scripture block to 9 lines
 const SCRIPTURE_LINES = 9;
 
+// porch_slides' Inner Life positions, now used by Porch Generic too: the
+// reference right of center and right-aligned against the divider, a wider
+// text column starting further left, and the quote and point boxes raised.
+const POSITIONS = {
+  scripture: {
+    text: { bounds: { x: 1358, y: 424, w: 2111, h: 908 } },
+    reference: { bounds: { x: 330, y: 690, w: 821, h: 371 }, align: 'right' },
+    shapes: [{ bounds: { x: 1250, y: 469, w: 8, h: 818 } }],
+  },
+  quote: {
+    text: { bounds: { x: 612, y: 518, w: 2615, h: 585 } },
+    reference: { bounds: { x: 1009, y: 1114, w: 1822, h: 105 } },
+  },
+  point: { text: { bounds: { x: 480, y: 326, w: 2880, h: 1100 } } },
+};
+
 export const THEME_CONFIGS = [
   {
     // Generic Porch look: light text, mono reference, divider. The 4K copies of
     // the "One Off Center" slides live in the _Porch Awaken theme file (the
-    // _Porch Generic file has them at 1920×1080).
+    // _Porch Generic file has them at 1920×1080). Since 2026-12-01 its boxes
+    // sit at the Inner Life positions.
     id: 'porch-generic',
     name: 'Porch Generic',
     fileWord: 'Porch',
@@ -30,9 +47,9 @@ export const THEME_CONFIGS = [
     fonts: FONTS,
     dark: false,
     layouts: {
-      scripture: { slide: 'One Off Center Scripture -KM', text: 'Bible Text', reference: 'Reference', maxLines: SCRIPTURE_LINES },
-      quote: { slide: 'One Off Center Quote', text: 1, reference: 0 },
-      point: { slide: 'One Off Center Point' },
+      scripture: { slide: 'One Off Center Scripture -KM', text: 'Bible Text', reference: 'Reference', maxLines: SCRIPTURE_LINES, adjust: POSITIONS.scripture },
+      quote: { slide: 'One Off Center Quote', text: 1, reference: 0, adjust: POSITIONS.quote },
+      point: { slide: 'One Off Center Point', adjust: POSITIONS.point },
     },
   },
   {
@@ -61,30 +78,9 @@ export const THEME_CONFIGS = [
     dark: true,
     sentenceCasePoints: true,
     layouts: {
-      scripture: {
-        slide: "Lover's Scripture",
-        text: 'Bible Text',
-        reference: 'Reference',
-        maxLines: SCRIPTURE_LINES,
-        adjust: {
-          text: { bounds: { x: 1358, y: 424, w: 2111, h: 908 } },
-          reference: { bounds: { x: 330, y: 690, w: 821, h: 371 }, align: 'right' },
-          shapes: [{ bounds: { x: 1250, y: 469, w: 8, h: 818 } }],
-        },
-      },
-      quote: {
-        slide: 'Lovers Quote',
-        text: 1,
-        reference: 0,
-        adjust: {
-          text: { bounds: { x: 612, y: 518, w: 2615, h: 585 } },
-          reference: { bounds: { x: 1009, y: 1114, w: 1822, h: 105 } },
-        },
-      },
-      point: {
-        slide: 'Lovers Point',
-        adjust: { text: { bounds: { x: 480, y: 326, w: 2880, h: 1100 }, caps: false } },
-      },
+      scripture: { slide: "Lover's Scripture", text: 'Bible Text', reference: 'Reference', maxLines: SCRIPTURE_LINES, adjust: POSITIONS.scripture },
+      quote: { slide: 'Lovers Quote', text: 1, reference: 0, adjust: POSITIONS.quote },
+      point: { slide: 'Lovers Point', adjust: { text: { ...POSITIONS.point.text, caps: false } } },
     },
   },
   {

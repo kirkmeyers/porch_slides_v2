@@ -49,6 +49,16 @@ test('The Inner Life moves the Lover’s boxes to its own positions', () => {
   assert.equal(layouts.point.text.style.caps, false);
 });
 
+test('Porch Generic uses the Inner Life positions, with points still in caps', () => {
+  const generic = layoutsFor('porch-generic').layouts;
+  const inner = layoutsFor('inner-life').layouts;
+  for (const key of ['scripture', 'quote', 'point']) assert.deepEqual(generic[key].text.bounds, inner[key].text.bounds);
+  assert.deepEqual(generic.scripture.reference.bounds, inner.scripture.reference.bounds);
+  assert.equal(generic.scripture.reference.style.align, 'right');
+  assert.deepEqual(generic.scripture.slide.elements.find(e => e.fill).bounds, { x: 1250, y: 469, w: 8, h: 818 });
+  assert.equal(generic.point.text.style.caps, true);
+});
+
 test('Christmas at the Porch: Clarendon reference and caps points, no sample text kept', async () => {
   const { layouts } = layoutsFor('christmas-porch');
   assert.equal(layouts.scripture.reference.style.font, 'ClarendonURWExtWid-Lig');
