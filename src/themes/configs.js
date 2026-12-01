@@ -87,8 +87,9 @@ export const THEME_CONFIGS = [
     // Christmas at the Porch (CATP), from the sample presentation in
     // _Series Theme Assets, made into a theme file with scripts/pro-to-theme.mjs.
     // Light text, Clarendon reference and points in all caps, no nameplate.
-    // The sample has no quote slide: a quote uses the scripture slide, with
-    // its author where the reference goes.
+    // The sample has no quote slide: a quote is the scripture slide's boxes
+    // set out like Porch Generic's quote (no divider, author centered below),
+    // so the author keeps CATP's Clarendon.
     id: 'christmas-porch',
     name: 'Christmas at the Porch',
     fileWord: 'CATP',
@@ -97,7 +98,12 @@ export const THEME_CONFIGS = [
     dark: false,
     layouts: {
       scripture: { slide: 'CATP Scripture', text: 'Bible Text', reference: 'Reference', maxLines: SCRIPTURE_LINES },
-      quote: { slide: 'CATP Scripture', text: 'Bible Text', reference: 'Reference' },
+      quote: {
+        slide: 'CATP Scripture',
+        text: 'Bible Text',
+        reference: 'Reference',
+        adjust: { ...POSITIONS.quote, reference: { ...POSITIONS.quote.reference, align: 'center' }, shapes: 'none' },
+      },
       point: { slide: 'CATP Point', text: 0 },
     },
   },

@@ -67,6 +67,11 @@ test('Christmas at the Porch: Clarendon reference and caps points, no sample tex
   for (const l of Object.values(layouts)) {
     for (const e of l.slide.elements.filter(e => e.rtf)) assert.ok(!/\\super/.test(e.rtf), 'the template text starts plain');
   }
+  const generic = layoutsFor('porch-generic').layouts;
+  assert.deepEqual(layouts.quote.text.bounds, generic.quote.text.bounds);
+  assert.deepEqual(layouts.quote.reference.bounds, generic.quote.reference.bounds);
+  assert.equal(layouts.quote.reference.style.align, 'center');
+  assert.equal(layouts.quote.slide.elements.filter(e => e.fill).length, 0, 'no divider on a quote');
   const { slides } = await deck('christmas-porch');
   assert.ok(slides.some(s => s.kind === 'scripture') && slides.some(s => s.kind === 'point'));
   assert.ok(slides.filter(s => s.kind === 'scripture').every(s => s.lines <= 9));

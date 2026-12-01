@@ -154,7 +154,8 @@ function adjustElement(el, adj) {
  * A layout picks a template slide and names which elements carry the slide's
  * main text and (optionally) its reference line: by element name, or by
  * position among the slide's text boxes when the theme left them unnamed.
- * `adjust` moves or restyles elements ({ text, reference, shapes: [...] }).
+ * `adjust` moves or restyles elements ({ text, reference, shapes: [...] });
+ * `shapes: 'none'` leaves the slide's shapes (the divider) out.
  */
 export function resolveLayouts(themeConfig, parsed) {
   const layouts = {};
@@ -171,11 +172,12 @@ export function resolveLayouts(themeConfig, parsed) {
     const adjust = spec.adjust;
     if (adjust) {
       const shapes = found.elements.filter(e => e.fill);
-      elements = found.elements.map(e => {
+      const kept = adjust.shapes === 'none' ? found.elements.filter(e => !shapes.includes(e)) : found.elements;
+      elements = kept.map(e => {
         if (e === text) return (text = adjustElement(e, adjust.text));
         if (e === reference) return (reference = adjustElement(e, adjust.reference));
         const s = shapes.indexOf(e);
-        return s >= 0 && adjust.shapes ? adjustElement(e, adjust.shapes[s]) : e;
+        return s >= 0 && Array.isArray(adjust.shapes) ? adjustElement(e, adjust.shapes[s]) : e;
       });
     }
     layouts[key] = { key, slide: { ...found, elements }, text, reference, maxLines: spec.maxLines || null };
